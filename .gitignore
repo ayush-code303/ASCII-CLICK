@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Tests & coverage
+coverage/
+
+# Android generated & secrets
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/**/*.jks
+android/**/*.keystore
+!android/gradle/wrapper/gradle-wrapper.jar
+*.apk
+*.aab
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

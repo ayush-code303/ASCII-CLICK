@@ -1,0 +1,158 @@
+name: Android Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.2.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          TAG="${{ github.event.release.tag_name || github.event.inputs.tag }}"
+          if [ -z "$TAG" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if [ -z "$TAG" ]; then
+            TAG="build-${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_name=ASCII-CLICK-${TAG}-universal.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run typecheck and tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Prepare signing keystore
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="${{ github.workspace }}/android/ascii-click-signing.jks"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_password=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "key_alias=$ANDROID_KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "key_password=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_OUTPUT"
+            echo "mode=production" >> "$GITHUB_OUTPUT"
+            echo "Using repository production keystore."
+          else
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass android-ci-signing \
+              -keypass android-ci-signing \
+              -alias ascii-click-ci \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ASCII-CLICK, O=Open Source, C=US"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_password=android-ci-signing" >> "$GITHUB_OUTPUT"
+            echo "key_alias=ascii-click-ci" >> "$GITHUB_OUTPUT"
+            echo "key_password=android-ci-signing" >> "$GITHUB_OUTPUT"
+            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
+            echo "No production keystore secrets configured; generated ephemeral CI signing key."
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build signed release APK
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="${{ steps.signing.outputs.store_file }}" \
+            -Pandroid.injected.signing.store.password="${{ steps.signing.outputs.store_password }}" \
+            -Pandroid.injected.signing.key.alias="${{ steps.signing.outputs.key_alias }}" \
+            -Pandroid.injected.signing.key.password="${{ steps.signing.outputs.key_password }}"
+
+      - name: Package APK and SHA-256 checksum
+        run: |
+          SRC="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$SRC" ]; then
+            echo "ERROR: Expected APK not found at $SRC"
+            exit 1
+          fi
+          mkdir -p release-assets
+          cp "$SRC" "release-assets/${{ steps.meta.outputs.apk_name }}"
+          (cd release-assets && sha256sum "${{ steps.meta.outputs.apk_name }}" > SHA256SUMS.txt)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.apk_name }}
+          path: release-assets/
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          SIGN_MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "release-assets/${APK_NAME}" release-assets/SHA256SUMS.txt --clobber
+          else
+            NOTE="Automated signed Android APK build for **${TAG}**."
+            if [ "$SIGN_MODE" = "ephemeral" ]; then
+              NOTE="${NOTE}\n\n> Signed with an ephemeral CI keystore. Maintainers can configure \`ANDROID_KEYSTORE_BASE64\` secrets for permanent upgrade-safe signing."
+            fi
+            gh release create "$TAG" "release-assets/${APK_NAME}" release-assets/SHA256SUMS.txt \
+              --title "ASCII-CLICK ${TAG}" \
+              --notes "$NOTE" \
+              --generate-notes
+          fi
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "${{ github.workspace }}/android/ascii-click-signing.jks"

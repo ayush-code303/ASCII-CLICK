@@ -1,0 +1,28 @@
+name: Feature Request
+description: Suggest a new render engine, effect pass, preset, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe the feature
+      description: What problem does it solve or what creative look does it enable?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Render Engine / Algorithm
+        - CRT / Post-processing Effect
+        - Camera Controls
+        - Studio Photo/Video Editor
+        - Android Native / Export
+        - UI / Accessibility
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context or references
+      description: Optional notes, screenshots, or algorithmic details.

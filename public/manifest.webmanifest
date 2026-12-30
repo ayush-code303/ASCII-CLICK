@@ -1,0 +1,23 @@
+{
+  "name": "ASCII-CLICK",
+  "short_name": "ASCII-CLICK",
+  "description": "Real-time ASCII, Braille, Dither, Halftone, Voxel, Lines & Matrix camera and Studio editor.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080907",
+  "theme_color": "#080907",
+  "icons": [
+    {
+      "src": "./assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ]
+}

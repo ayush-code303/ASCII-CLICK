@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a rendering bug, crash, or UI glitch in ASCII-CLICK
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clearly describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android APK
+        - Mobile Web (Chrome / Safari / Firefox)
+        - Desktop Web (Chrome / Firefox / Edge / Safari)
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Active Engine
+      options:
+        - ASCII
+        - Braille
+        - Dither
+        - Halftone
+        - Voxel
+        - Lines
+        - Matrix
+        - Studio / General UI
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open app
+        2. Switch to ...
+        3. Tap ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version / Release Tag
+      placeholder: e.g. v1.2.0
