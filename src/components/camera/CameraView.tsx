@@ -595,6 +595,15 @@ export function CameraView() {
         <div className="topbar__right">
           <button
             type="button"
+            className="px-btn px-btn--sm px-btn--icon desktop-only-btn"
+            onClick={() => useAppStore.getState().setHelpOpen(true)}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+          >
+            ?
+          </button>
+          <button
+            type="button"
             className="px-btn px-btn--sm"
             onClick={() => setRoute('studio')}
             title="Open photo & video Studio (S)"

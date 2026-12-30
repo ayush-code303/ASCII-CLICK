@@ -118,10 +118,15 @@ export function ControlsContent({
                 <span className="ctrl-label__val">{settings.engine.toUpperCase()}</span>
               </div>
               <div className="chip-grid">
-                {ENGINE_META.map((eng) => (
+                {ENGINE_META.map((eng, idx) => (
                   <button
                     key={eng.id}
                     type="button"
+                    style={
+                      ENGINE_META.length % 2 === 1 && idx === ENGINE_META.length - 1
+                        ? { gridColumn: '1 / -1' }
+                        : undefined
+                    }
                     className={`px-btn px-btn--sm ${settings.engine === eng.id ? 'px-btn--accent' : ''}`}
                     onClick={() => patch({ engine: eng.id }, `ENGINE :: ${eng.label}`)}
                   >

@@ -772,7 +772,8 @@
 
 /* Responsive tweaks for compact phones */
 @media (max-width: 520px) {
-  .telemetry-strip {
+  .telemetry-strip,
+  .desktop-only-btn {
     display: none;
   }
 

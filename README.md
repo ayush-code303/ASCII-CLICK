@@ -53,9 +53,9 @@ Designed with a minimal retro-hardware terminal aesthetic: **1px pixel-crisp con
 - **True 2×4 Braille dot matrix** — encodes 8 sub-pixel luminance samples per character cell (`U+2800`–`U+28FF`).
 - **8 CRT & analog post-processing passes** — Phosphor Glow, Bloom, Halation, RGB Chromatic Aberration, Scanlines, Vignette, Film Grain, and CRT Bezel.
 - **8 hardware phosphor palettes** — P31 Green, Amber CRT, Paper Mono, Ice Terminal, Night Red, Pocket 89, Blueprint, and Newsprint, plus custom hex pickers, swap, and random generator.
-- **Capture Review modal** — inspect every snapshot or recorded video before deciding to **Save**, **Copy ASCII**, **Export `.TXT`/`.HTML`**, **Share**, **Edit in Studio**, or **Discard** (optional Auto-Save toggle in settings).
-- **Camera tools** — front/rear switch, mirror toggle, rule-of-thirds & crosshair grid, aspect crop (`FULL`, `1:1`, `4:3`, `16:9`), shutter countdown (`0s`, `3s`, `5s`, `10s`), front screen flash, haptic feedback, and a built-in calibrated **Demo Feed** when no camera is attached.
-- **Session Gallery** — browse, reopen, export, or delete captures from the current session.
+- **Capture Review modal** — inspect every snapshot or recorded video before deciding to **Save**, **Copy ASCII**, **View Raw Text (`VIEW TXT`)**, **Export `.TXT`/`.HTML`**, **Share**, **Edit in Studio** (uses clean **RAW READY** source frame), or **Discard** (optional Auto-Save toggle in settings).
+- **Camera tools** — front/rear switch, mirror toggle, rule-of-thirds & crosshair grid, aspect crop (`FULL`, `1:1`, `4:3`, `16:9`), render quality (`FAST` / `AUTO` / `HD`), shutter countdown (`0s`, `3s`, `5s`, `10s`), front screen flash, haptic feedback, and a built-in calibrated **Demo Feed** when no camera is attached.
+- **Persistent Gallery** — captures (up to 16 recent items) persist locally via **IndexedDB** across reloads and app restarts, with instant review, export, or delete.
 - **Offline-first Android APK** — built via GitHub Actions on every tagged release with SHA-256 checksums.
 
 ---

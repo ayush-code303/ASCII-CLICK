@@ -26,6 +26,31 @@ export interface PipelineOutput {
 }
 
 let sampleCanvas: HTMLCanvasElement | OffscreenCanvas | null = null;
+let grayBuffer: Uint8Array | null = null;
+let cachedLutKey = '';
+let cachedLut: Uint8Array | null = null;
+
+function getGrayBuffer(size: number): Uint8Array {
+  if (!grayBuffer || grayBuffer.length !== size) {
+    grayBuffer = new Uint8Array(size);
+  }
+  return grayBuffer;
+}
+
+function getCachedToneLut(
+  contrast: number,
+  brightness: number,
+  gamma: number,
+  invert: boolean,
+): Uint8Array {
+  const key = `${contrast.toFixed(3)}|${brightness}|${gamma.toFixed(3)}|${invert ? 1 : 0}`;
+  if (cachedLut && cachedLutKey === key) {
+    return cachedLut;
+  }
+  cachedLutKey = key;
+  cachedLut = buildToneLut(contrast, brightness, gamma, invert);
+  return cachedLut;
+}
 
 function getSampleSurface(w: number, h: number): HTMLCanvasElement | OffscreenCanvas {
   if (!sampleCanvas || sampleCanvas.width !== w || sampleCanvas.height !== h) {
@@ -134,8 +159,8 @@ export function renderFrame(
   const imgData = sctx.getImageData(0, 0, sampleW, sampleH);
   const rgba = imgData.data;
   const totalPixels = sampleW * sampleH;
-  const gray = new Uint8Array(totalPixels);
-  const lut = buildToneLut(settings.contrast, settings.brightness, settings.gamma, settings.invert);
+  const gray = getGrayBuffer(totalPixels);
+  const lut = getCachedToneLut(settings.contrast, settings.brightness, settings.gamma, settings.invert);
 
   // Transform RGB and compute luminance LUT values in a single linear pass.
   const needColorAdjust = settings.colorMode;

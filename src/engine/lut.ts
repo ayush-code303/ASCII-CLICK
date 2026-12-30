@@ -106,5 +106,5 @@ export function rgbToHex(r: number, g: number, b: number): string {
  */
 export function contrastTextColor(hex: string): string {
   const { r, g, b } = parseHex(hex);
-  return luminance(r, g, b) >= 132 ? '#080907' : '#f6f8f4';
+  return luminance(r, g, b) >= 118 ? '#080907' : '#f6f8f4';
 }

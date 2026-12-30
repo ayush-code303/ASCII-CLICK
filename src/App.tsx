@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { CameraView } from '@/components/camera/CameraView';
@@ -29,14 +29,19 @@ const SHORTCUTS: ReadonlyArray<[string, string]> = [
 export function App() {
   const route = useAppStore((s) => s.route);
   const settings = useAppStore((s) => s.settings);
+  const helpOpen = useAppStore((s) => s.helpOpen);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const setRoute = useAppStore((s) => s.setRoute);
   const setDrawerOpen = useAppStore((s) => s.setDrawerOpen);
   const setGalleryOpen = useAppStore((s) => s.setGalleryOpen);
+  const setHelpOpen = useAppStore((s) => s.setHelpOpen);
   const setReviewCapture = useAppStore((s) => s.setReviewCapture);
+  const hydrateGallery = useAppStore((s) => s.hydrateGallery);
   const showToast = useAppStore((s) => s.showToast);
 
-  const [helpOpen, setHelpOpen] = useState(false);
+  useEffect(() => {
+    void hydrateGallery();
+  }, [hydrateGallery]);
 
   // Sync dynamic phosphor accent + guaranteed high-contrast --accent-fg token
   useEffect(() => {
@@ -98,7 +103,7 @@ export function App() {
       }
 
       if (e.key === '?') {
-        setHelpOpen((v) => !v);
+        setHelpOpen(!useAppStore.getState().helpOpen);
         return;
       }
 

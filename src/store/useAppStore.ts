@@ -1,5 +1,11 @@
 import { create } from 'zustand';
 import { DEFAULT_EFFECTS, DEFAULT_SETTINGS, STORAGE_KEYS } from '@/constants';
+import {
+  clearPersistedGallery,
+  deletePersistedCapture,
+  loadPersistedGallery,
+  persistCapture,
+} from '@/platform/galleryDb';
 import type {
   AppRoute,
   CaptureItem,
@@ -46,6 +52,7 @@ interface AppState {
   settings: RenderSettings;
   drawerOpen: boolean;
   galleryOpen: boolean;
+  helpOpen: boolean;
   activeTab: ControlTab;
   reviewCapture: CaptureItem | null;
   gallery: CaptureItem[];
@@ -61,8 +68,10 @@ interface AppState {
   resetSettings: () => void;
   setDrawerOpen: (open: boolean) => void;
   setGalleryOpen: (open: boolean) => void;
+  setHelpOpen: (open: boolean) => void;
   setActiveTab: (tab: ControlTab) => void;
   setReviewCapture: (item: CaptureItem | null) => void;
+  hydrateGallery: () => Promise<void>;
   addCaptureToGallery: (item: CaptureItem) => void;
   removeCaptureFromGallery: (id: string) => void;
   clearGallery: () => void;
@@ -80,6 +89,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   settings: loadSavedSettings(),
   drawerOpen: false,
   galleryOpen: false,
+  helpOpen: false,
   activeTab: 'engine',
   reviewCapture: null,
   gallery: [],
@@ -133,14 +143,23 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   setGalleryOpen: (galleryOpen) => set({ galleryOpen }),
+  setHelpOpen: (helpOpen) => set({ helpOpen }),
   setActiveTab: (activeTab) => set({ activeTab }),
   setReviewCapture: (reviewCapture) => set({ reviewCapture }),
+
+  hydrateGallery: async () => {
+    const items = await loadPersistedGallery();
+    if (items.length > 0 && get().gallery.length === 0) {
+      set({ gallery: items });
+    }
+  },
 
   addCaptureToGallery: (item) => {
     set((state) => {
       const next = [item, ...state.gallery.filter((g) => g.id !== item.id)].slice(0, 24);
       return { gallery: next };
     });
+    void persistCapture(item);
   },
 
   removeCaptureFromGallery: (id) => {
@@ -152,6 +171,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       return { gallery: state.gallery.filter((g) => g.id !== id) };
     });
+    void deletePersistedCapture(id);
   },
 
   clearGallery: () => {
@@ -161,6 +181,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (item.rawDataUrl?.startsWith('blob:')) URL.revokeObjectURL(item.rawDataUrl);
     }
     set({ gallery: [] });
+    void clearPersistedGallery();
   },
 
   setStats: (stats) => set({ stats }),

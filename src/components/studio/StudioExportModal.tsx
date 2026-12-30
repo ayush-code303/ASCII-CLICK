@@ -44,9 +44,17 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
 
   const renderAtScale = (desiredScale: number, includeText = false) => {
     if (!mediaEl) throw new Error('Source media not ready');
+    const srcW =
+      mediaEl instanceof HTMLImageElement
+        ? mediaEl.naturalWidth || source.width
+        : mediaEl.videoWidth || source.width;
+    const srcH =
+      mediaEl instanceof HTMLImageElement
+        ? mediaEl.naturalHeight || source.height
+        : mediaEl.videoHeight || source.height;
     const maxEdge = 4096;
-    const rawW = source.width * desiredScale;
-    const rawH = source.height * desiredScale;
+    const rawW = srcW * desiredScale;
+    const rawH = srcH * desiredScale;
     const ratio = Math.min(1, maxEdge / Math.max(rawW, rawH));
     const w = Math.round(rawW * ratio);
     const h = Math.round(rawH * ratio);
@@ -59,7 +67,7 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
       ...settings,
       cellSize: Math.max(4, settings.cellSize * desiredScale * ratio),
     };
-    const out = renderFrame(ctx, mediaEl, source.width, source.height, w, h, scaled, {
+    const out = renderFrame(ctx, mediaEl, srcW, srcH, w, h, scaled, {
       timeSec: 0,
       includeText,
       applyEffects: true,

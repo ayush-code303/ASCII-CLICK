@@ -155,11 +155,16 @@ export function StudioView() {
       const img = new Image();
       img.onload = () => {
         imageRef.current = img;
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          if (source.width !== img.naturalWidth || source.height !== img.naturalHeight) {
+            setSource({ ...source, width: img.naturalWidth, height: img.naturalHeight });
+          }
+        }
         setMediaVersion((v) => v + 1);
       };
       img.src = source.url;
     }
-  }, [source]);
+  }, [setSource, source]);
 
   const loadDemoArtwork = () => {
     const c = document.createElement('canvas');
@@ -257,10 +262,19 @@ export function StudioView() {
       if (source.kind === 'image' && !(mediaEl as HTMLImageElement).complete) return;
       if (source.kind === 'video' && (mediaEl as HTMLVideoElement).readyState < 2) return;
 
+      const srcW =
+        mediaEl instanceof HTMLImageElement
+          ? mediaEl.naturalWidth || source.width
+          : mediaEl.videoWidth || source.width;
+      const srcH =
+        mediaEl instanceof HTMLImageElement
+          ? mediaEl.naturalHeight || source.height
+          : mediaEl.videoHeight || source.height;
+
       const maxEdge = 1120;
-      const ratio = Math.min(1, maxEdge / Math.max(source.width, source.height));
-      const w = Math.max(64, Math.round(source.width * ratio));
-      const h = Math.max(64, Math.round(source.height * ratio));
+      const ratio = Math.min(1, maxEdge / Math.max(srcW, srcH));
+      const w = Math.max(64, Math.round(srcW * ratio));
+      const h = Math.max(64, Math.round(srcH * ratio));
 
       if (comparing) {
         if (canvas!.width !== w || canvas!.height !== h) {
@@ -271,7 +285,7 @@ export function StudioView() {
         return;
       }
 
-      renderFrame(ctx, mediaEl, source.width, source.height, w, h, settings, {
+      renderFrame(ctx, mediaEl, srcW, srcH, w, h, settings, {
         timeSec,
         includeText: false,
         applyEffects: true,

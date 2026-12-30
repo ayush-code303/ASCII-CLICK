@@ -60,6 +60,7 @@ describe('LUT & color math', () => {
     expect(rgbToHex(61, 255, 130)).toBe('#3dff82');
     expect(contrastTextColor('#3dff82')).toBe('#080907');
     expect(contrastTextColor('#ffb020')).toBe('#080907');
+    expect(contrastTextColor('#ff5a1f')).toBe('#080907');
     expect(contrastTextColor('#0a2540')).toBe('#f6f8f4');
   });
 });

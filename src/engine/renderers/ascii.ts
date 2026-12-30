@@ -82,6 +82,7 @@ export function renderAscii(
       }
     }
   } else {
+    let lastFill = '';
     for (let y = 0; y < rows; y++) {
       let rowStr = '';
       const cy = (y + 0.5) * cellH;
@@ -106,7 +107,14 @@ export function renderAscii(
         if (includeText) rowStr += ch;
         if (ch !== ' ') {
           const p = idx * 4;
-          ctx.fillStyle = `rgb(${rgba[p]},${rgba[p + 1]},${rgba[p + 2]})`;
+          const qr = rgba[p] & 0xf8;
+          const qg = rgba[p + 1] & 0xf8;
+          const qb = rgba[p + 2] & 0xf8;
+          const nextFill = `rgb(${qr},${qg},${qb})`;
+          if (nextFill !== lastFill) {
+            ctx.fillStyle = nextFill;
+            lastFill = nextFill;
+          }
           ctx.fillText(ch, (x + 0.5) * cellW, cy);
         }
       }

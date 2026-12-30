@@ -2,6 +2,21 @@
 
 All notable changes to **ASCII-CLICK** are documented in this file.
 
+## [1.2.0] - 2026-12-30
+
+### Added
+- **Persistent IndexedDB Gallery**: captures (including raw Studio frames and ASCII text) survive page reloads and Android app restarts with safe storage caps and fallback handling.
+- **Clickable `?` Shortcuts Button** in the desktop top HUD opening the `KEYS // SHORTCUTS` cheat sheet.
+
+### Performance
+- **Reusable grayscale buffer & memoized tone LUT** in `pipeline.ts`, cutting per-frame heap allocations and GC jitter on mobile WebViews.
+- **Quantized color-run `fillStyle` caching** in the ASCII renderer to eliminate redundant Canvas state updates.
+
+### Fixed
+- **Studio raw-frame scaling bug**: Studio preview and export now always read intrinsic `naturalWidth`/`naturalHeight` (or `videoWidth`/`videoHeight`), preventing upscaled capture metadata from shrinking raw frames into the top-left corner.
+- Improved contrast luminance threshold so Newsprint orange (`#ff5a1f`) active controls render with crisp dark ink.
+- Balanced the 7th engine button (`7. MATRIX`) across both columns in the `SYS.CTRL` grid.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
