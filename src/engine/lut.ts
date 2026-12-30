@@ -100,3 +100,11 @@ export function rgbToHex(r: number, g: number, b: number): string {
   const toHex = (c: number) => clamp(Math.round(c), 0, 255).toString(16).padStart(2, '0');
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
+
+/**
+ * Pick high-contrast ink (#080907 dark or #f6f8f4 light) for text placed on top of a hex background.
+ */
+export function contrastTextColor(hex: string): string {
+  const { r, g, b } = parseHex(hex);
+  return luminance(r, g, b) >= 132 ? '#080907' : '#f6f8f4';
+}

@@ -13,6 +13,7 @@ export type LineOrientation = 'horizontal' | 'vertical';
 export type AspectMode = 'full' | '1:1' | '4:3' | '16:9';
 export type GridOverlay = 'none' | 'thirds' | 'crosshair';
 export type OutputCodec = 'png' | 'jpeg' | 'webp';
+export type RenderQuality = 'fast' | 'balanced' | 'hd';
 export type AppRoute = 'camera' | 'studio';
 export type ControlTab = 'engine' | 'tone' | 'fx' | 'output';
 export type TimerSeconds = 0 | 3 | 5 | 10;
@@ -65,6 +66,7 @@ export interface RenderSettings {
   effects: EffectsSettings;
   captureScale: number;
   codec: OutputCodec;
+  renderQuality: RenderQuality;
   aspect: AspectMode;
   mirror: boolean;
   gridOverlay: GridOverlay;

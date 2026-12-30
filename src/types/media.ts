@@ -12,6 +12,8 @@ export interface CaptureItem {
   height: number;
   sizeBytes: number;
   dataUrl: string;
+  /** Clean un-rendered source frame for clean re-editing in Studio. */
+  rawDataUrl?: string;
   asciiText?: string;
   blob?: Blob;
   durationSec?: number;

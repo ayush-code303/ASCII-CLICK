@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   buildAsciiHtmlDocument,
   buildCaptureFilename,
@@ -16,12 +17,13 @@ export function CaptureReviewModal() {
   const showToast = useAppStore((s) => s.showToast);
   const setSource = useStudioStore((s) => s.setSource);
 
+  const [showText, setShowText] = useState(false);
+
   if (!item) return null;
 
   const handleSave = async () => {
     try {
-      const blob =
-        item.blob ?? (await (await fetch(item.dataUrl)).blob());
+      const blob = item.blob ?? (await (await fetch(item.dataUrl)).blob());
       const path = await saveBlob(blob, item.filename);
       showToast(`SAVED ${path.split('/').pop() ?? item.filename}`);
     } catch {
@@ -79,19 +81,22 @@ export function CaptureReviewModal() {
   };
 
   const handleOpenStudio = () => {
+    // Prefer clean raw source frame so Studio avoids double-processing ASCII on ASCII
+    const sourceUrl = item.rawDataUrl ?? item.dataUrl;
     setSource({
       id: item.id,
       kind: item.kind,
       name: item.filename,
-      url: item.dataUrl,
+      url: sourceUrl,
       width: item.width,
       height: item.height,
       durationSec: item.durationSec,
       sizeBytes: item.sizeBytes,
     });
+    setShowText(false);
     setReviewCapture(null);
     setRoute('studio');
-    showToast('LOADED IN STUDIO');
+    showToast(item.rawDataUrl ? 'LOADED RAW FRAME' : 'LOADED IN STUDIO');
   };
 
   return (
@@ -101,7 +106,10 @@ export function CaptureReviewModal() {
       aria-modal="true"
       aria-label="Capture review"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setReviewCapture(null);
+        if (e.target === e.currentTarget) {
+          setShowText(false);
+          setReviewCapture(null);
+        }
       }}
     >
       <div className="modal-card">
@@ -109,24 +117,42 @@ export function CaptureReviewModal() {
           <span className="modal-card__title">
             REVIEW // {item.kind.toUpperCase()} [{item.engine.toUpperCase()}]
           </span>
-          <button
-            type="button"
-            className="px-btn px-btn--sm px-btn--icon"
-            aria-label="Close review"
-            onClick={() => setReviewCapture(null)}
-          >
-            <IconClose size={12} />
-          </button>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {item.asciiText && (
+              <button
+                type="button"
+                className={`px-btn px-btn--sm ${showText ? 'px-btn--active' : ''}`}
+                onClick={() => setShowText((v) => !v)}
+              >
+                {showText ? 'VIEW IMG' : 'VIEW TXT'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="px-btn px-btn--sm px-btn--icon"
+              aria-label="Close review"
+              onClick={() => {
+                setShowText(false);
+                setReviewCapture(null);
+              }}
+            >
+              <IconClose size={12} />
+            </button>
+          </div>
         </div>
 
         <div className="modal-card__body">
-          <div className="review-media-box">
-            {item.kind === 'image' ? (
-              <img src={item.dataUrl} alt={`Captured ${item.engine} artwork`} />
-            ) : (
-              <video src={item.dataUrl} controls playsInline loop />
-            )}
-          </div>
+          {showText && item.asciiText ? (
+            <pre className="ascii-text-preview">{item.asciiText}</pre>
+          ) : (
+            <div className="review-media-box">
+              {item.kind === 'image' ? (
+                <img src={item.dataUrl} alt={`Captured ${item.engine} artwork`} />
+              ) : (
+                <video src={item.dataUrl} controls playsInline loop />
+              )}
+            </div>
+          )}
 
           <div className="review-meta">
             <span>{item.width}×{item.height}</span>
@@ -138,6 +164,7 @@ export function CaptureReviewModal() {
             {item.asciiText && (
               <span>{item.asciiText.length.toLocaleString()} CHARS</span>
             )}
+            {item.rawDataUrl && <span>RAW READY</span>}
           </div>
 
           {item.asciiText && (
@@ -163,6 +190,7 @@ export function CaptureReviewModal() {
             type="button"
             className="px-btn px-btn--danger"
             onClick={() => {
+              setShowText(false);
               setReviewCapture(null);
               showToast('DISCARDED');
             }}

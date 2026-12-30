@@ -18,6 +18,13 @@ interface ControlsContentProps {
   setActiveTab: (tab: ControlTab) => void;
   onBeforeChange?: () => void;
   showPresets?: boolean;
+  settingsOverride?: RenderSettings;
+  onUpdateOverride?: (patch: Partial<RenderSettings>) => void;
+  onEffectOverride?: <K extends keyof EffectsSettings>(
+    key: K,
+    patch: Partial<EffectsSettings[K]>,
+  ) => void;
+  onResetOverride?: () => void;
 }
 
 const FX_LABELS: ReadonlyArray<{ key: keyof EffectsSettings; label: string }> = [
@@ -36,12 +43,21 @@ export function ControlsContent({
   setActiveTab,
   onBeforeChange,
   showPresets = true,
+  settingsOverride,
+  onUpdateOverride,
+  onEffectOverride,
+  onResetOverride,
 }: ControlsContentProps) {
-  const settings = useAppStore((s) => s.settings);
-  const updateSettings = useAppStore((s) => s.updateSettings);
-  const updateEffect = useAppStore((s) => s.updateEffect);
-  const resetSettings = useAppStore((s) => s.resetSettings);
+  const storeSettings = useAppStore((s) => s.settings);
+  const storeUpdateSettings = useAppStore((s) => s.updateSettings);
+  const storeUpdateEffect = useAppStore((s) => s.updateEffect);
+  const storeResetSettings = useAppStore((s) => s.resetSettings);
   const showToast = useAppStore((s) => s.showToast);
+
+  const settings = settingsOverride ?? storeSettings;
+  const updateSettings = onUpdateOverride ?? storeUpdateSettings;
+  const updateEffect = onEffectOverride ?? storeUpdateEffect;
+  const resetSettings = onResetOverride ?? storeResetSettings;
 
   const patch = (next: Partial<RenderSettings>, toast?: string) => {
     onBeforeChange?.();
@@ -527,6 +543,24 @@ export function ControlsContent({
 
         {activeTab === 'output' && (
           <>
+            <div className="ctrl-section">
+              <div className="ctrl-label">
+                <span>RENDER QUALITY</span>
+              </div>
+              <div className="chip-grid chip-grid--3">
+                {(['fast', 'balanced', 'hd'] as const).map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className={`px-btn px-btn--sm ${settings.renderQuality === q ? 'px-btn--active' : ''}`}
+                    onClick={() => patch({ renderQuality: q }, `QUALITY :: ${q.toUpperCase()}`)}
+                  >
+                    {q === 'balanced' ? 'AUTO' : q.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="ctrl-section">
               <div className="ctrl-label">
                 <span>ASPECT CROP</span>

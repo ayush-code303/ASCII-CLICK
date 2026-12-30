@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buildToneLut, clamp, lerpColor, luminance, parseHex, quantizeChannel, rgbToHex } from '@/engine/lut';
+import {
+  buildToneLut,
+  clamp,
+  contrastTextColor,
+  lerpColor,
+  luminance,
+  parseHex,
+  quantizeChannel,
+  rgbToHex,
+} from '@/engine/lut';
 
 describe('LUT & color math', () => {
   it('computes ITU-R BT.709 perceptual luminance accurately', () => {
@@ -40,7 +49,7 @@ describe('LUT & color math', () => {
     expect(quantizeChannel(127, 3)).toBe(128);
   });
 
-  it('clamps, lerps, and converts RGB to hex', () => {
+  it('clamps, lerps, converts RGB to hex, and chooses high-contrast text color', () => {
     expect(clamp(-5, 0, 10)).toBe(0);
     expect(clamp(15, 0, 10)).toBe(10);
     expect(lerpColor({ r: 0, g: 0, b: 0 }, { r: 200, g: 100, b: 50 }, 0.5)).toEqual({
@@ -49,5 +58,8 @@ describe('LUT & color math', () => {
       b: 25,
     });
     expect(rgbToHex(61, 255, 130)).toBe('#3dff82');
+    expect(contrastTextColor('#3dff82')).toBe('#080907');
+    expect(contrastTextColor('#ffb020')).toBe('#080907');
+    expect(contrastTextColor('#0a2540')).toBe('#f6f8f4');
   });
 });

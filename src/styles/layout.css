@@ -26,6 +26,10 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  image-rendering: auto;
+}
+
+.stage-canvas[data-pixelated="true"] {
   image-rendering: pixelated;
 }
 
@@ -193,15 +197,15 @@
 /* Status chip for demo feed / recording timer */
 .feed-banner {
   position: fixed;
-  top: calc(var(--topbar-h) + var(--safe-top) + 10px);
+  top: calc(var(--topbar-h) + var(--safe-top) + 2px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 16;
-  padding: 4px 10px;
-  background: rgba(8, 9, 7, 0.88);
+  padding: 3px 8px;
+  background: rgba(8, 9, 7, 0.86);
   border: 1px solid var(--border-mid);
   font-family: var(--font-pixel);
-  font-size: 9px;
+  font-size: 8px;
   color: var(--warn);
   white-space: nowrap;
   display: inline-flex;
@@ -221,7 +225,7 @@
   left: 0;
   right: 0;
   z-index: 20;
-  padding: 10px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  padding: 10px calc(10px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(10px + var(--safe-left));
   background: linear-gradient(to top, rgba(8, 9, 7, 0.96) 55%, rgba(8, 9, 7, 0.55) 82%, transparent);
   display: flex;
   flex-direction: column;
@@ -236,11 +240,23 @@
 .engine-strip {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 5px;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
-  padding: 2px 0;
+  scroll-snap-type: x proximity;
+  padding: 2px 14px;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+@media (max-width: 600px) {
+  .engine-strip {
+    justify-content: flex-start;
+  }
 }
 
 .engine-strip::-webkit-scrollbar {
@@ -709,6 +725,49 @@
 .toast-bar--err {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+/* Raw ASCII / Braille text inspector */
+.ascii-text-preview {
+  width: 100%;
+  max-height: 52dvh;
+  overflow: auto;
+  padding: 12px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-mid);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  line-height: 1.05;
+  color: var(--accent);
+  white-space: pre;
+  user-select: text;
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-dim);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.shortcut-row kbd {
+  padding: 2px 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  color: var(--accent);
+  font-family: var(--font-pixel);
+  font-size: 9px;
 }
 
 /* Responsive tweaks for compact phones */

@@ -146,8 +146,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   removeCaptureFromGallery: (id) => {
     set((state) => {
       const target = state.gallery.find((g) => g.id === id);
-      if (target && target.dataUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(target.dataUrl);
+      if (target) {
+        if (target.dataUrl.startsWith('blob:')) URL.revokeObjectURL(target.dataUrl);
+        if (target.rawDataUrl?.startsWith('blob:')) URL.revokeObjectURL(target.rawDataUrl);
       }
       return { gallery: state.gallery.filter((g) => g.id !== id) };
     });
@@ -156,9 +157,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   clearGallery: () => {
     const items = get().gallery;
     for (const item of items) {
-      if (item.dataUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(item.dataUrl);
-      }
+      if (item.dataUrl.startsWith('blob:')) URL.revokeObjectURL(item.dataUrl);
+      if (item.rawDataUrl?.startsWith('blob:')) URL.revokeObjectURL(item.rawDataUrl);
     }
     set({ gallery: [] });
   },

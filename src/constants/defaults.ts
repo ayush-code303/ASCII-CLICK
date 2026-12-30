@@ -53,6 +53,7 @@ export const DEFAULT_SETTINGS: RenderSettings = {
   effects: DEFAULT_EFFECTS,
   captureScale: 2,
   codec: 'png',
+  renderQuality: 'balanced',
   aspect: 'full',
   mirror: true,
   gridOverlay: 'none',

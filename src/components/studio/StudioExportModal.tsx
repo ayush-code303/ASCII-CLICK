@@ -18,12 +18,14 @@ import { PixelSlider } from '../ui/Primitives';
 interface StudioExportModalProps {
   source: StudioSource;
   mediaEl: HTMLImageElement | HTMLVideoElement | null;
+  activeSettings?: import('@/types').RenderSettings;
 }
 
-export function StudioExportModal({ source, mediaEl }: StudioExportModalProps) {
+export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExportModalProps) {
   const open = useStudioStore((s) => s.exportOpen);
   const setOpen = useStudioStore((s) => s.setExportOpen);
-  const settings = useAppStore((s) => s.settings);
+  const globalSettings = useAppStore((s) => s.settings);
+  const settings = activeSettings ?? globalSettings;
   const showToast = useAppStore((s) => s.showToast);
 
   const [codec, setCodec] = useState<OutputCodec>(settings.codec);

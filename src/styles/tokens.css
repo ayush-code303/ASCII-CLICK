@@ -18,6 +18,7 @@
 
   /* Dynamic phosphor accent (updated live from active palette) */
   --accent: #3dff82;
+  --accent-fg: #080907;
   --accent-dim: rgba(61, 255, 130, 0.14);
   --accent-glow: rgba(61, 255, 130, 0.35);
   --danger: #ff5454;

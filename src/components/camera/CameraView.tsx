@@ -113,14 +113,15 @@ export function CameraView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [facing]);
 
-  // Resize observer keeps canvas crisp and fast
+  // Resize observer keeps canvas crisp and responsive to quality mode
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
-      const maxDim = 1120;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const q = settingsRef.current.renderQuality;
+      const maxDim = q === 'fast' ? 760 : q === 'hd' ? 1440 : 1120;
+      const dpr = Math.min(window.devicePixelRatio || 1, q === 'hd' ? 2 : 1.5);
       let w = Math.max(320, Math.round(rect.width * dpr));
       let h = Math.max(240, Math.round(rect.height * dpr));
       const scale = Math.min(1, maxDim / Math.max(w, h));
@@ -132,7 +133,7 @@ export function CameraView() {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [settings.renderQuality]);
 
   // Main real-time render loop
   useEffect(() => {
@@ -308,6 +309,27 @@ export function CameraView() {
     }
     triggerHaptic(cur.haptics, 16);
 
+    // Capture clean un-processed source frame for clean re-editing in Studio
+    let rawDataUrl: string | undefined;
+    try {
+      const rawCanvas = document.createElement('canvas');
+      const rawScale = Math.min(1, 1280 / Math.max(sw, sh));
+      rawCanvas.width = Math.max(64, Math.round(sw * rawScale));
+      rawCanvas.height = Math.max(64, Math.round(sh * rawScale));
+      const rctx = rawCanvas.getContext('2d');
+      if (rctx) {
+        if (mirror) {
+          rctx.translate(rawCanvas.width, 0);
+          rctx.scale(-1, 1);
+        }
+        rctx.drawImage(src, 0, 0, rawCanvas.width, rawCanvas.height);
+        const rawBlob = await canvasToBlob(rawCanvas, 'image/jpeg', 0.92);
+        rawDataUrl = URL.createObjectURL(rawBlob);
+      }
+    } catch {
+      rawDataUrl = undefined;
+    }
+
     const mimeType = codecToMime(cur.codec);
     const blob = await canvasToBlob(off, mimeType, cur.codec === 'png' ? 1 : 0.92);
     const dataUrl = URL.createObjectURL(blob);
@@ -323,6 +345,7 @@ export function CameraView() {
       height: result.height,
       sizeBytes: blob.size,
       dataUrl,
+      rawDataUrl,
       asciiText: result.text || undefined,
       blob,
       filename,
@@ -528,6 +551,24 @@ export function CameraView() {
     }
   };
 
+  // Spacebar shutter shortcut when no dialog is focused
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space') return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      if (useAppStore.getState().reviewCapture || useAppStore.getState().galleryOpen) return;
+      e.preventDefault();
+      if (recording) toggleRecording();
+      else handleShutter();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleShutter, recording, toggleRecording]);
+
+  const isPixelEngine =
+    settings.engine === 'dither' || (settings.engine === 'voxel' && !settings.voxel3D);
+
   return (
     <main className="app-shell">
       <video ref={videoRef} playsInline muted autoPlay className="sr-only" />
@@ -588,11 +629,11 @@ export function CameraView() {
       ) : (
         useDemoFeed && (
           <div className="feed-banner">
-            <span>{cameraNotice ?? 'DEMO FEED'}</span>
+            <span>{cameraNotice ? 'DEMO FEED' : 'DEMO'}</span>
             <button
               type="button"
               className="px-btn px-btn--sm"
-              style={{ height: 20, padding: '0 6px', fontSize: 8 }}
+              style={{ height: 24, padding: '0 8px', fontSize: 8 }}
               onClick={() => {
                 setUseDemoFeed(false);
                 void startCamera(facing);
@@ -610,7 +651,11 @@ export function CameraView() {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
-        <canvas ref={canvasRef} className="stage-canvas" />
+        <canvas
+          ref={canvasRef}
+          className="stage-canvas"
+          data-pixelated={isPixelEngine ? 'true' : 'false'}
+        />
         {settings.gridOverlay !== 'none' && (
           <div className={`grid-overlay grid-overlay--${settings.gridOverlay}`} />
         )}

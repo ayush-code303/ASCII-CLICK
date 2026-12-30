@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STUDIO_PRESETS } from '@/constants';
+import { DEFAULT_SETTINGS, STUDIO_PRESETS } from '@/constants';
 import { drawDemoScene } from '@/engine/demoScene';
 import { renderFrame } from '@/engine/pipeline';
 import { useAppStore } from '@/store/useAppStore';
 import { useStudioStore } from '@/store/useStudioStore';
-import type { ControlTab, StudioSource } from '@/types';
+import type { ControlTab, EffectsSettings, RenderSettings, StudioSource } from '@/types';
 import { ControlsContent } from '../controls/ControlDrawer';
 import {
   IconDownload,
@@ -18,10 +18,43 @@ import { StudioExportModal } from './StudioExportModal';
 type PresetFilter = 'ALL' | 'CRT' | 'PRINT' | 'DIGITAL';
 
 export function StudioView() {
-  const settings = useAppStore((s) => s.settings);
-  const updateSettings = useAppStore((s) => s.updateSettings);
+  const camSettings = useAppStore((s) => s.settings);
+  const applyCamSettings = useAppStore((s) => s.updateSettings);
   const setRoute = useAppStore((s) => s.setRoute);
   const showToast = useAppStore((s) => s.showToast);
+
+  // Studio edits an isolated copy so experimenting here never unexpectedly alters Camera
+  const [settings, setSettings] = useState<RenderSettings>(() => structuredClone(camSettings));
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  const updateStudioSettings = useCallback((patch: Partial<RenderSettings>) => {
+    setSettings((cur) => ({
+      ...cur,
+      ...patch,
+      effects: patch.effects ? { ...cur.effects, ...patch.effects } : cur.effects,
+    }));
+  }, []);
+
+  const updateStudioEffect = useCallback(
+    <K extends keyof EffectsSettings>(key: K, patch: Partial<EffectsSettings[K]>) => {
+      setSettings((cur) => ({
+        ...cur,
+        effects: {
+          ...cur.effects,
+          [key]: { ...cur.effects[key], ...patch },
+        },
+      }));
+    },
+    [],
+  );
+
+  const resetStudioSettings = useCallback(() => {
+    setSettings(structuredClone(DEFAULT_SETTINGS));
+    showToast('STUDIO RESET');
+  }, [showToast]);
 
   const source = useStudioStore((s) => s.source);
   const zoom = useStudioStore((s) => s.zoom);
@@ -111,13 +144,12 @@ export function StudioView() {
         };
         setSource(src);
         setMediaVersion((v) => v + 1);
-        showToast(`VIDEO READY`);
+        showToast('VIDEO READY');
       }
     },
     [setSource, showToast],
   );
 
-  // Hydrate imageRef if Studio opened from Camera Capture Review
   useEffect(() => {
     if (source?.kind === 'image' && (!imageRef.current || imageRef.current.src !== source.url)) {
       const img = new Image();
@@ -129,7 +161,6 @@ export function StudioView() {
     }
   }, [source]);
 
-  // Built-in demo artwork loader
   const loadDemoArtwork = () => {
     const c = document.createElement('canvas');
     c.width = 960;
@@ -159,7 +190,6 @@ export function StudioView() {
     }, 'image/png');
   };
 
-  // Clipboard paste support (Ctrl/Cmd+V)
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
@@ -187,39 +217,35 @@ export function StudioView() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
-          const next = popRedo(useAppStore.getState().settings);
+          const next = popRedo(settingsRef.current);
           if (next) {
-            updateSettings(next);
+            setSettings(next);
             showToast('REDO');
           }
         } else {
-          const prev = popUndo(useAppStore.getState().settings);
+          const prev = popUndo(settingsRef.current);
           if (prev) {
-            updateSettings(prev);
+            setSettings(prev);
             showToast('UNDO');
           }
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        const next = popRedo(useAppStore.getState().settings);
+        const next = popRedo(settingsRef.current);
         if (next) {
-          updateSettings(next);
+          setSettings(next);
           showToast('REDO');
         }
       } else if (e.code === 'Space' && source?.kind === 'video' && videoRef.current) {
         e.preventDefault();
-        if (videoRef.current.paused) {
-          void videoRef.current.play();
-        } else {
-          videoRef.current.pause();
-        }
+        if (videoRef.current.paused) void videoRef.current.play();
+        else videoRef.current.pause();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [popRedo, popUndo, showToast, source?.kind, updateSettings]);
+  }, [popRedo, popUndo, showToast, source?.kind]);
 
-  // Draw processed frame (supports compare, split wipe, and video loop)
   const paintFrame = useCallback(
     (timeSec = 0) => {
       const canvas = canvasRef.current;
@@ -265,7 +291,6 @@ export function StudioView() {
     [comparing, settings, source, splitRatio, splitWipe],
   );
 
-  // Re-paint image on settings/view change
   useEffect(() => {
     if (!source) return;
     if (source.kind === 'image') {
@@ -282,7 +307,6 @@ export function StudioView() {
     }
   }, [mediaVersion, paintFrame, settings.engine, source]);
 
-  // Continuous pump when video is loaded
   useEffect(() => {
     if (source?.kind !== 'video') return;
     let raf = 0;
@@ -296,7 +320,7 @@ export function StudioView() {
   }, [mediaVersion, paintFrame, source?.kind]);
 
   const handleBeforeChange = () => {
-    recordSnapshot(structuredClone(useAppStore.getState().settings));
+    recordSnapshot(structuredClone(settingsRef.current));
   };
 
   const filteredPresets =
@@ -324,6 +348,9 @@ export function StudioView() {
     panStateRef.current = null;
     splitDragRef.current = false;
   };
+
+  const isPixelEngine =
+    settings.engine === 'dither' || (settings.engine === 'voxel' && !settings.voxel3D);
 
   return (
     <div className="studio-shell">
@@ -361,8 +388,8 @@ export function StudioView() {
             aria-label="Undo"
             title="Undo (Ctrl+Z)"
             onClick={() => {
-              const prev = popUndo(settings);
-              if (prev) updateSettings(prev);
+              const prev = popUndo(settingsRef.current);
+              if (prev) setSettings(prev);
             }}
           >
             <IconUndo size={12} />
@@ -374,11 +401,22 @@ export function StudioView() {
             aria-label="Redo"
             title="Redo (Ctrl+Shift+Z)"
             onClick={() => {
-              const next = popRedo(settings);
-              if (next) updateSettings(next);
+              const next = popRedo(settingsRef.current);
+              if (next) setSettings(next);
             }}
           >
             <IconRedo size={12} />
+          </button>
+          <button
+            type="button"
+            className="px-btn px-btn--sm"
+            onClick={() => {
+              applyCamSettings(structuredClone(settings));
+              showToast('APPLIED TO CAMERA');
+            }}
+            title="Copy current Studio look back to Camera"
+          >
+            → CAM
           </button>
           <button
             type="button"
@@ -520,6 +558,7 @@ export function StudioView() {
                 <canvas
                   ref={canvasRef}
                   className="stage-canvas"
+                  data-pixelated={isPixelEngine ? 'true' : 'false'}
                   style={{
                     transform: `translate(${panX}px, ${panY}px) scale(${zoom})`,
                     maxWidth: '100%',
@@ -615,7 +654,7 @@ export function StudioView() {
                   style={{ flex: '0 0 auto', minWidth: 108 }}
                   onClick={() => {
                     handleBeforeChange();
-                    updateSettings(p.patch);
+                    updateStudioSettings(p.patch);
                     showToast(`PRESET :: ${p.name.toUpperCase()}`);
                   }}
                 >
@@ -631,6 +670,10 @@ export function StudioView() {
             setActiveTab={setTab}
             onBeforeChange={handleBeforeChange}
             showPresets={false}
+            settingsOverride={settings}
+            onUpdateOverride={updateStudioSettings}
+            onEffectOverride={updateStudioEffect}
+            onResetOverride={resetStudioSettings}
           />
         </aside>
       </div>
@@ -639,6 +682,7 @@ export function StudioView() {
         <StudioExportModal
           source={source}
           mediaEl={source.kind === 'image' ? imageRef.current : videoRef.current}
+          activeSettings={settings}
         />
       )}
     </div>

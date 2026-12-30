@@ -2,6 +2,22 @@
 
 All notable changes to **ASCII-CLICK** are documented in this file.
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- **Raw frame handoff to Studio**: snapshots retain an un-processed source frame (`rawDataUrl`) so opening Studio from Review lets you switch engines and presets cleanly without double ASCII-on-ASCII processing.
+- **Independent Studio state**: Studio edits an isolated working copy of settings with a dedicated **`→ CAM`** header button to sync your tuned look back to Camera when desired.
+- **Live ASCII / Braille Text Inspector (`VIEW TXT`)** inside Capture Review Modal to inspect and highlight raw text output before copying or exporting.
+- **Render Quality selector** (`FAST` / `AUTO` / `HD`) in Output settings for smooth performance across budget and flagship Android phones.
+- **`SPACE` shutter shortcut** in Camera view and **`?` Keyboard Shortcuts Cheat Sheet** modal.
+
+### Fixed
+- Dynamic ITU-R BT.709 luminance-aware **`--accent-fg`** contrast token ensuring crisp readable text on every active engine chip, button, and shutter control across all 8 palettes.
+- Mobile horizontal engine strip left-edge clipping bug on `390px` viewports (`flex-start` scroll alignment with subtle edge fade mask).
+- Per-engine canvas `image-rendering` mode (`pixelated` strictly for Dither / flat Voxel; smooth glyph/dot rendering for ASCII, Braille, Halftone, Lines, Matrix).
+- Larger compact mobile touch targets (`32–36px`) and tucked Demo Feed pill positioning.
+- Proper `rawDataUrl` object URL revocation when removing or clearing Gallery items.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added
