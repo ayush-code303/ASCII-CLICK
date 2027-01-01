@@ -2,19 +2,19 @@
   /* Core hardware surfaces */
   --bg-void: #080907;
   --bg-surface: #0f120e;
-  --bg-panel: rgba(12, 15, 11, 0.92);
+  --bg-panel: rgba(12, 15, 11, 0.94);
   --bg-well: #0a0c09;
-  --bg-elevated: #161b14;
+  --bg-elevated: #181e16;
 
   /* Crisp 1px borders */
-  --border-dim: #22291f;
-  --border-mid: #343f30;
-  --border-bright: #4e5d48;
+  --border-dim: #242c21;
+  --border-mid: #3a4635;
+  --border-bright: #55664e;
 
   /* Typography colors */
   --text-primary: #ecefe8;
-  --text-secondary: #a4afa0;
-  --text-muted: #6e7a6a;
+  --text-secondary: #adb8a9;
+  --text-muted: #768371;
 
   /* Dynamic phosphor accent (updated live from active palette) */
   --accent: #3dff82;
@@ -30,21 +30,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-crt: "VT323", "JetBrains Mono", monospace;
 
-  /* Radii & crisp pixel geometry */
-  --radius-none: 0px;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-
   /* Snappy hardware timing */
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --dur-tap: 75ms;
-  --dur-ui: 160ms;
+  --dur-ui: 165ms;
   --dur-sheet: 210ms;
 
-  /* Layout dimensions */
-  --topbar-h: 52px;
-  --dock-h: 118px;
-  --drawer-w: 332px;
+  /* Ergonomic mobile-first layout dimensions */
+  --topbar-h: 62px;
+  --dock-h: 196px;
+  --drawer-w: 344px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);

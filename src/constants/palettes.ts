@@ -65,6 +65,38 @@ export const PALETTES: readonly PalettePreset[] = [
     bg: '#e9e6d8',
     accent: '#ff5a1f',
   },
+  {
+    id: 'cga',
+    label: 'CGA RETRO',
+    code: 'CGA',
+    fg: '#55ffff',
+    bg: '#160b24',
+    accent: '#ff55ff',
+  },
+  {
+    id: 'c64',
+    label: 'COMMODORE 64',
+    code: 'C64',
+    fg: '#a4a0ff',
+    bg: '#1e1b52',
+    accent: '#88d8ff',
+  },
+  {
+    id: 'ironbow',
+    label: 'IRONBOW IR',
+    code: 'THR',
+    fg: '#ffbb33',
+    bg: '#090418',
+    accent: '#ff6f28',
+  },
+  {
+    id: 'solar',
+    label: 'SOLAR GOLD',
+    code: 'GLD',
+    fg: '#ffe066',
+    bg: '#100c05',
+    accent: '#ffd43b',
+  },
 ] as const;
 
 export const DEFAULT_PALETTE_ID = 'p31';

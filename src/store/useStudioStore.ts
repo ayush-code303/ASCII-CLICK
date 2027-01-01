@@ -82,7 +82,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     set({ source, zoom: 1, panX: 0, panY: 0 });
   },
 
-  setZoom: (zoom) => set({ zoom: Math.max(0.5, Math.min(6, zoom)) }),
+  setZoom: (zoom) => set({ zoom: Math.max(0.25, Math.min(8, Number(zoom.toFixed(2)))) }),
   setPan: (panX, panY) => set({ panX, panY }),
   resetView: () => set({ zoom: 1, panX: 0, panY: 0 }),
   setComparing: (comparing) => set({ comparing }),

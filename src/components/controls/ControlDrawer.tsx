@@ -1,4 +1,5 @@
 import { CHARSETS, ENGINE_META, PALETTES, STUDIO_PRESETS } from '@/constants';
+import { computeCaptureDimensions } from '@/engine/pipeline';
 import { useAppStore } from '@/store/useAppStore';
 import type {
   AspectMode,
@@ -326,6 +327,31 @@ export function ControlsContent({
               </div>
             )}
 
+            {settings.engine === 'thermal' && (
+              <div className="ctrl-section">
+                <PixelToggle
+                  label="HOTSPOT RETICLE & °C BAR"
+                  checked={settings.thermalHud}
+                  onChange={(thermalHud) => patch({ thermalHud })}
+                />
+              </div>
+            )}
+
+            {settings.engine === 'stipple' && (
+              <div className="ctrl-section">
+                <PixelSlider
+                  id="stipple-density"
+                  label="INK DOT DENSITY"
+                  min={25}
+                  max={100}
+                  value={settings.stippleDensity}
+                  displayValue={`${settings.stippleDensity}%`}
+                  onGestureStart={onBeforeChange}
+                  onChange={(stippleDensity) => updateSettings({ stippleDensity })}
+                />
+              </div>
+            )}
+
             {showPresets && (
               <div className="ctrl-section">
                 <div className="ctrl-label">
@@ -586,6 +612,40 @@ export function ControlsContent({
 
             <div className="ctrl-section">
               <div className="ctrl-label">
+                <span>MAX ZOOM RANGE</span>
+              </div>
+              <div className="chip-grid chip-grid--3">
+                {([3, 5, 8] as const).map((mz) => (
+                  <button
+                    key={mz}
+                    type="button"
+                    className={`px-btn px-btn--sm ${settings.maxZoom === mz ? 'px-btn--active' : ''}`}
+                    onClick={() =>
+                      patch({
+                        maxZoom: mz,
+                        cameraZoom: Math.min(mz, settings.cameraZoom),
+                      }, `MAX ZOOM :: ${mz}×`)
+                    }
+                  >
+                    {mz}×
+                  </button>
+                ))}
+              </div>
+              <PixelSlider
+                id="camera-zoom"
+                label="CAMERA ZOOM"
+                min={1}
+                max={settings.maxZoom}
+                step={0.1}
+                value={Math.min(settings.maxZoom, settings.cameraZoom)}
+                displayValue={`${Math.min(settings.maxZoom, settings.cameraZoom).toFixed(1)}×`}
+                onGestureStart={onBeforeChange}
+                onChange={(cameraZoom) => updateSettings({ cameraZoom })}
+              />
+            </div>
+
+            <div className="ctrl-section">
+              <div className="ctrl-label">
                 <span>CAPTURE FORMAT</span>
               </div>
               <div className="chip-grid chip-grid--3">
@@ -600,16 +660,34 @@ export function ControlsContent({
                   </button>
                 ))}
               </div>
-              <PixelSlider
-                id="capture-scale"
-                label="CAPTURE SCALE"
-                min={1}
-                max={8}
-                value={settings.captureScale}
-                displayValue={`${settings.captureScale}×`}
-                onGestureStart={onBeforeChange}
-                onChange={(captureScale) => updateSettings({ captureScale })}
-              />
+              {(() => {
+                const stats = useAppStore.getState().stats;
+                const dims = computeCaptureDimensions(
+                  stats.width || 1080,
+                  stats.height || 1440,
+                  settings.captureScale,
+                );
+                return (
+                  <>
+                    <PixelSlider
+                      id="capture-scale"
+                      label="CAPTURE SCALE"
+                      min={1}
+                      max={4}
+                      step={0.5}
+                      value={Math.min(4, settings.captureScale)}
+                      displayValue={`${dims.effectiveScale.toFixed(1)}× · ${dims.width}×${dims.height}`}
+                      onGestureStart={onBeforeChange}
+                      onChange={(captureScale) => updateSettings({ captureScale })}
+                    />
+                    {dims.capped && (
+                      <p style={{ fontSize: 10, color: 'var(--warn)' }}>
+                        Capped safely at 4096 px max edge for device memory.
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div className="ctrl-section">
@@ -631,6 +709,11 @@ export function ControlsContent({
             </div>
 
             <div className="ctrl-section">
+              <PixelToggle
+                label="RETRO DATE STAMP"
+                checked={settings.dateStamp}
+                onChange={(dateStamp) => patch({ dateStamp })}
+              />
               <PixelToggle
                 label="MIRROR FRONT CAM"
                 checked={settings.mirror}

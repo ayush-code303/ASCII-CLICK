@@ -47,16 +47,18 @@ Designed with a minimal retro-hardware terminal aesthetic: **1px pixel-crisp con
 
 ## Features
 
-- **7 real-time render engines** — switch instantly via bottom strip, horizontal swipe, or keys `1`–`7`.
+- **9 real-time render engines** — switch instantly via bottom strip, horizontal swipe, or keys `1`–`9`.
 - **24 ASCII character ramps + custom ramp** — from classic density ramps to box drawing, blocks, runes, binary, and geometric shades.
 - **Sobel edge-aware contours** — 3×3 gradient convolution automatically overlays directional edge glyphs (`|`, `/`, `-`, `\`).
 - **True 2×4 Braille dot matrix** — encodes 8 sub-pixel luminance samples per character cell (`U+2800`–`U+28FF`).
+- **Auto-adjusting ratio border frame** — crisp matte crop mask, 1px border, corner L-brackets, and interior grid dynamically hug `FULL`, `4:3`, `1:1`, or `16:9` matching exported captures.
+- **Live Camera Zoom & Freeze Frame** — quick zoom pills (`1×`–`5×`/`8×`), two-finger pinch-to-zoom, hardware lens zoom with digital fallback, double-tap reset, and **`FRZ`** freeze-frame editing.
 - **8 CRT & analog post-processing passes** — Phosphor Glow, Bloom, Halation, RGB Chromatic Aberration, Scanlines, Vignette, Film Grain, and CRT Bezel.
-- **8 hardware phosphor palettes** — P31 Green, Amber CRT, Paper Mono, Ice Terminal, Night Red, Pocket 89, Blueprint, and Newsprint, plus custom hex pickers, swap, and random generator.
-- **Capture Review modal** — inspect every snapshot or recorded video before deciding to **Save**, **Copy ASCII**, **View Raw Text (`VIEW TXT`)**, **Export `.TXT`/`.HTML`**, **Share**, **Edit in Studio** (uses clean **RAW READY** source frame), or **Discard** (optional Auto-Save toggle in settings).
-- **Camera tools** — front/rear switch, mirror toggle, rule-of-thirds & crosshair grid, aspect crop (`FULL`, `1:1`, `4:3`, `16:9`), render quality (`FAST` / `AUTO` / `HD`), shutter countdown (`0s`, `3s`, `5s`, `10s`), front screen flash, haptic feedback, and a built-in calibrated **Demo Feed** when no camera is attached.
+- **12 hardware & retro palettes** — P31 Green, Amber CRT, Paper Mono, Ice Terminal, Night Red, Pocket 89, Blueprint, Newsprint, CGA, Commodore 64, Ironbow IR, and Solar Gold.
+- **Capture Review modal** — inspect every snapshot or recorded video before deciding to **Save**, **Copy ASCII**, **View Raw Text (`VIEW TXT`)**, **Export `.TXT`/`.HTML`**, **Share**, **Edit in Studio** (uses exact cropped/zoomed **RAW READY** source frame), or **Discard** (optional Auto-Save toggle in settings).
+- **Camera tools** — front/rear switch, hardware torch/screen flash, tap-to-focus reticle, retro film date stamp, mirror toggle, rule-of-thirds & crosshair grid, render quality (`FAST` / `AUTO` / `HD`), shutter countdown (`0s`, `3s`, `5s`, `10s`), haptic feedback, and calibrated **Demo Feed**.
 - **Persistent Gallery** — captures (up to 16 recent items) persist locally via **IndexedDB** across reloads and app restarts, with instant review, export, or delete.
-- **Offline-first Android APK** — built via GitHub Actions on every tagged release with SHA-256 checksums.
+- **Offline-first Android APK** — native edge-to-edge WindowInsets support, built via GitHub Actions on every tagged release with SHA-256 checksums.
 
 ---
 
@@ -71,6 +73,8 @@ Designed with a minimal retro-hardware terminal aesthetic: **1px pixel-crisp con
 | `5` | **VOXEL** | Pixel mosaic or extruded pseudo-3D luminance-height blocks | 3D extrusion toggle, color/mono |
 | `6` | **LINES** | Continuous oscilloscope-style luminance waveform ribbons | Horizontal / vertical orientation |
 | `7` | **MATRIX** | Animated luminance-gated digital rain with bright leading heads | Rain density slider |
+| `8` | **THERMAL** | Ironbow false-color infrared imaging with hotspot reticle | Temperature bar & reticle toggle |
+| `9` | **STIPPLE** | Deterministic organic ink dot-density illustration | Ink dot density slider |
 
 ---
 

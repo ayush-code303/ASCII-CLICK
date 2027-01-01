@@ -12,6 +12,8 @@ import {
   IconPlay,
   IconRedo,
   IconUndo,
+  IconZoomIn,
+  IconZoomOut,
 } from '../ui/PixelIcons';
 import { StudioExportModal } from './StudioExportModal';
 
@@ -95,6 +97,7 @@ export function StudioView() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const panStateRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const splitDragRef = useRef(false);
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
 
   const loadFile = useCallback(
     (file: File) => {
@@ -355,7 +358,10 @@ export function StudioView() {
     }
     const p = panStateRef.current;
     if (!p) return;
-    setPan(p.ox + (e.clientX - p.x), p.oy + (e.clientY - p.y));
+    const limit = Math.max(80, Math.round(480 * zoom));
+    const nx = Math.max(-limit, Math.min(limit, p.ox + (e.clientX - p.x)));
+    const ny = Math.max(-limit, Math.min(limit, p.oy + (e.clientY - p.y)));
+    setPan(nx, ny);
   };
 
   const onCanvasPointerUp = () => {
@@ -499,7 +505,7 @@ export function StudioView() {
 └──────────────────────┘`}
               </pre>
               <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                Edit images and videos with all 7 real-time ASCII &amp; pixel engines.
+                Edit images and videos with all 9 real-time ASCII &amp; pixel engines.
                 Everything stays 100% local on your device.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
@@ -534,7 +540,15 @@ export function StudioView() {
                   onPointerLeave={() => setComparing(false)}
                   title="Hold to compare original"
                 >
-                  COMPARE
+                  CMP
+                </button>
+                <button
+                  type="button"
+                  className="px-btn px-btn--sm px-btn--icon"
+                  aria-label="Zoom out"
+                  onClick={() => setZoom(zoom - 0.25)}
+                >
+                  <IconZoomOut size={14} />
                 </button>
                 <button
                   type="button"
@@ -544,14 +558,41 @@ export function StudioView() {
                 >
                   {Math.round(zoom * 100)}%
                 </button>
+                <button
+                  type="button"
+                  className="px-btn px-btn--sm px-btn--icon"
+                  aria-label="Zoom in"
+                  onClick={() => setZoom(zoom + 0.25)}
+                >
+                  <IconZoomIn size={14} />
+                </button>
               </div>
 
               <div
                 ref={wrapRef}
                 className="studio-canvas-wrap"
+                onTouchStart={(e) => {
+                  if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    pinchRef.current = { startDist: Math.hypot(dx, dy), startZoom: zoom };
+                    panStateRef.current = null;
+                  }
+                }}
+                onTouchMove={(e) => {
+                  if (e.touches.length === 2 && pinchRef.current) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const scale = Math.hypot(dx, dy) / Math.max(10, pinchRef.current.startDist);
+                    setZoom(pinchRef.current.startZoom * scale);
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  if (e.touches.length < 2) pinchRef.current = null;
+                }}
                 onWheel={(e) => {
                   e.preventDefault();
-                  setZoom(zoom + (e.deltaY < 0 ? 0.16 : -0.16));
+                  setZoom(zoom + (e.deltaY < 0 ? 0.2 : -0.2));
                 }}
                 onDoubleClick={resetView}
                 onPointerDown={onCanvasPointerDown}

@@ -1,11 +1,11 @@
-/* Tactile pixel buttons with instant depression feedback */
+/* Tactile pixel buttons with ergonomic 44-48px mobile touch targets */
 .px-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 10px;
+  min-height: 40px;
+  padding: 0 13px;
   background: var(--bg-panel);
   border: 1px solid var(--border-mid);
   color: var(--text-primary);
@@ -51,7 +51,7 @@
 }
 
 .px-btn--danger {
-  border-color: rgba(255, 84, 84, 0.5);
+  border-color: rgba(255, 84, 84, 0.55);
   color: var(--danger);
 }
 
@@ -61,32 +61,61 @@
 }
 
 .px-btn--sm {
-  height: 28px;
-  padding: 0 8px;
-  font-size: 9px;
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 10px;
 }
 
 .px-btn--icon {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
   padding: 0;
+}
+
+.px-btn--dock {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+
+.px-btn--thumb {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-bright);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.px-btn--thumb img,
+.px-btn--thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .px-btn--block {
   width: 100%;
 }
 
-/* Engine selector strip chip */
+/* Engine selector strip chips */
 .engine-chip {
   flex: 0 0 auto;
-  height: 30px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 14px;
   scroll-snap-align: center;
-  background: rgba(12, 15, 11, 0.88);
+  background: rgba(12, 15, 11, 0.92);
   border: 1px solid var(--border-dim);
   color: var(--text-secondary);
   font-family: var(--font-pixel);
-  font-size: 9px;
+  font-size: 10px;
   transition:
     background var(--dur-tap) var(--ease-snap),
     border-color var(--dur-tap) var(--ease-snap),
@@ -114,14 +143,42 @@
   border-color: var(--accent);
 }
 
-/* Primary shutter button (pixel camera hardware feel) */
+/* Compact quick-zoom chips */
+.zoom-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  min-width: 40px;
+  padding: 0 9px;
+  background: rgba(12, 15, 11, 0.88);
+  border: 1px solid var(--border-dim);
+  color: var(--text-secondary);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  transition: border-color var(--dur-tap), background var(--dur-tap), color var(--dur-tap);
+}
+
+.zoom-pill:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+.zoom-pill--active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Primary shutter button — bold tactile camera hardware trigger */
 .shutter-btn {
   position: relative;
-  width: 68px;
-  height: 68px;
-  padding: 4px;
+  width: 80px;
+  height: 80px;
+  padding: 5px;
   border: 2px solid var(--text-primary);
-  background: rgba(8, 9, 7, 0.72);
+  background: rgba(8, 9, 7, 0.78);
   display: grid;
   place-items: center;
   transition: transform var(--dur-tap) var(--ease-snap), border-color var(--dur-tap) var(--ease-snap);
@@ -132,7 +189,7 @@
 }
 
 .shutter-btn:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .shutter-btn__core {
@@ -143,25 +200,8 @@
   place-items: center;
   color: var(--accent-fg);
   font-family: var(--font-pixel);
-  font-size: 9px;
+  font-size: 11px;
   transition: background var(--dur-tap) var(--ease-snap), transform var(--dur-tap) var(--ease-snap);
-}
-
-@media (max-width: 560px) {
-  .px-btn--sm {
-    height: 32px;
-    padding: 0 9px;
-  }
-
-  .px-btn--icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .engine-chip {
-    height: 32px;
-    padding: 0 11px;
-  }
 }
 
 .shutter-btn--recording {
@@ -169,17 +209,17 @@
 }
 
 .shutter-btn--recording .shutter-btn__core {
-  width: 52%;
-  height: 52%;
+  width: 54%;
+  height: 54%;
   background: var(--danger);
   color: #fff;
 }
 
 /* Drawer tab bar buttons */
 .drawer-tab {
-  height: 36px;
+  height: 44px;
   font-family: var(--font-pixel);
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-muted);
   border-right: 1px solid var(--border-dim);
   border-bottom: 2px solid transparent;
@@ -227,7 +267,7 @@
 .chip-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
 }
 
 .chip-grid--3 {
@@ -238,7 +278,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Custom crisp pixel range slider */
+/* Custom crisp pixel range slider with generous touch thumb */
 .px-slider-wrap {
   display: flex;
   flex-direction: column;
@@ -249,41 +289,41 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 18px;
+  height: 28px;
   background: transparent;
   cursor: pointer;
 }
 
 .px-slider::-webkit-slider-runnable-track {
   width: 100%;
-  height: 4px;
+  height: 5px;
   background: var(--border-mid);
 }
 
 .px-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 16px;
+  width: 16px;
+  height: 24px;
   background: var(--accent);
   border: 1px solid var(--bg-void);
-  margin-top: -6px;
+  margin-top: -9.5px;
   transition: transform var(--dur-tap) var(--ease-snap);
 }
 
 .px-slider:active::-webkit-slider-thumb {
-  transform: scaleY(1.18);
+  transform: scale(1.12);
 }
 
 .px-slider::-moz-range-track {
   width: 100%;
-  height: 4px;
+  height: 5px;
   background: var(--border-mid);
 }
 
 .px-slider::-moz-range-thumb {
-  width: 10px;
-  height: 16px;
+  width: 16px;
+  height: 24px;
   border-radius: 0;
   background: var(--accent);
   border: 1px solid var(--bg-void);
@@ -295,7 +335,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 6px 8px;
+  min-height: 42px;
+  padding: 8px 10px;
   background: var(--bg-well);
   border: 1px solid var(--border-dim);
   width: 100%;
@@ -316,15 +357,15 @@
 .px-toggle__state {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
 .px-toggle__led {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border: 1px solid var(--border-bright);
   background: transparent;
 }
@@ -345,12 +386,12 @@
 /* Text input */
 .px-input {
   width: 100%;
-  height: 32px;
-  padding: 0 9px;
+  height: 40px;
+  padding: 0 10px;
   background: var(--bg-well);
   border: 1px solid var(--border-mid);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-primary);
 }
 
@@ -363,20 +404,21 @@
 .palette-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: 6px;
 }
 
 .palette-swatch {
-  padding: 6px 4px;
+  padding: 7px 4px;
   border: 1px solid var(--border-dim);
   background: var(--bg-well);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-family: var(--font-pixel);
   font-size: 8px;
   color: var(--text-secondary);
+  min-height: 46px;
 }
 
 .palette-swatch:hover {
@@ -390,7 +432,7 @@
 
 .palette-swatch__preview {
   width: 100%;
-  height: 14px;
+  height: 16px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -407,15 +449,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 6px;
+  padding: 4px 7px;
   background: var(--bg-well);
   border: 1px solid var(--border-mid);
-  height: 32px;
+  height: 40px;
 }
 
 .color-picker-box input[type="color"] {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: none;
   background: transparent;
@@ -432,7 +474,7 @@
 
 /* FX row card */
 .fx-item {
-  padding: 7px 8px;
+  padding: 8px 10px;
   background: var(--bg-well);
   border: 1px solid var(--border-dim);
   display: flex;
@@ -453,13 +495,14 @@
 
 /* Studio preset chip */
 .preset-card {
-  padding: 8px;
+  padding: 9px 10px;
   background: var(--bg-well);
   border: 1px solid var(--border-dim);
   text-align: left;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-height: 48px;
   transition: border-color var(--dur-tap), transform var(--dur-tap);
 }
 
@@ -486,7 +529,7 @@
 /* Export progress bar */
 .progress-bar {
   width: 100%;
-  height: 10px;
+  height: 12px;
   background: var(--bg-well);
   border: 1px solid var(--border-mid);
   overflow: hidden;

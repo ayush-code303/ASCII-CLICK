@@ -14,8 +14,9 @@ import { initNativeBackButton, registerBackHandler } from '@/platform/nativeBack
 import { useAppStore } from '@/store/useAppStore';
 
 const SHORTCUTS: ReadonlyArray<[string, string]> = [
-  ['1–7', 'Switch render engine'],
+  ['1–9', 'Switch render engine'],
   ['SPACE', 'Snap shutter / Play video'],
+  ['Z', 'Reset camera zoom to 1×'],
   ['C', 'Toggle color / mono'],
   ['I', 'Invert luminance'],
   ['G', 'Cycle grid overlay'],
@@ -115,6 +116,10 @@ export function App() {
       }
 
       switch (e.key.toLowerCase()) {
+        case 'z':
+          updateSettings({ cameraZoom: 1 });
+          showToast('ZOOM 1.0×');
+          break;
         case 'c': {
           const next = !useAppStore.getState().settings.colorMode;
           updateSettings({ colorMode: next });

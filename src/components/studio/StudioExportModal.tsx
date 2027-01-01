@@ -6,7 +6,7 @@ import {
   codecToMime,
   formatBytes,
 } from '@/engine/exporters';
-import { renderFrame } from '@/engine/pipeline';
+import { computeCaptureDimensions, renderFrame } from '@/engine/pipeline';
 import { copyImageBlob, copyText } from '@/platform/clipboard';
 import { canvasToBlob, saveBlob, saveTextFile } from '@/platform/saveMedia';
 import { useAppStore } from '@/store/useAppStore';
@@ -38,9 +38,10 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
 
   if (!open) return null;
 
-  const targetW = Math.min(4096, Math.round(source.width * scale));
-  const targetH = Math.min(4096, Math.round(source.height * scale));
-  const highResWarning = scale > 8 || targetW * targetH > 12_000_000;
+  const dims = computeCaptureDimensions(source.width, source.height, scale);
+  const targetW = dims.width;
+  const targetH = dims.height;
+  const highResWarning = dims.capped;
 
   const renderAtScale = (desiredScale: number, includeText = false) => {
     if (!mediaEl) throw new Error('Source media not ready');
@@ -52,12 +53,7 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
       mediaEl instanceof HTMLImageElement
         ? mediaEl.naturalHeight || source.height
         : mediaEl.videoHeight || source.height;
-    const maxEdge = 4096;
-    const rawW = srcW * desiredScale;
-    const rawH = srcH * desiredScale;
-    const ratio = Math.min(1, maxEdge / Math.max(rawW, rawH));
-    const w = Math.round(rawW * ratio);
-    const h = Math.round(rawH * ratio);
+    const d = computeCaptureDimensions(srcW, srcH, desiredScale);
 
     const off = document.createElement('canvas');
     const ctx = off.getContext('2d');
@@ -65,9 +61,9 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
 
     const scaled = {
       ...settings,
-      cellSize: Math.max(4, settings.cellSize * desiredScale * ratio),
+      cellSize: Math.max(4, settings.cellSize * d.effectiveScale),
     };
-    const out = renderFrame(ctx, mediaEl, srcW, srcH, w, h, scaled, {
+    const out = renderFrame(ctx, mediaEl, srcW, srcH, d.width, d.height, scaled, {
       timeSec: 0,
       includeText,
       applyEffects: true,
@@ -285,14 +281,15 @@ export function StudioExportModal({ source, mediaEl, activeSettings }: StudioExp
                   id="export-scale"
                   label="EXPORT SCALE"
                   min={1}
-                  max={16}
+                  max={8}
+                  step={0.5}
                   value={scale}
-                  displayValue={`${scale}× (${targetW}×${targetH})`}
+                  displayValue={`${dims.effectiveScale.toFixed(1)}× (${targetW}×${targetH})`}
                   onChange={setScale}
                 />
                 {highResWarning && (
                   <p style={{ fontSize: 10, color: 'var(--warn)' }}>
-                    ⚠ High scale capped safely at 4096px max edge to protect device memory.
+                    ⚠ Capped safely at 4096px max edge ({dims.effectiveScale.toFixed(2)}× effective).
                   </p>
                 )}
               </div>

@@ -2,6 +2,23 @@
 
 All notable changes to **ASCII-CLICK** are documented in this file.
 
+## [1.3.0] - 2027-01-01
+
+### Added
+- **Auto-adjusting aspect-ratio border frame**: crisp 1px border frame, corner L-brackets, matte crop mask, and interior rule-of-thirds/crosshair grid dynamically resize to `FULL`, `4:3`, `1:1`, or `16:9` — matching saved captures identically.
+- **2 new render engines (9 total)**: **Thermal** (Ironbow false-color infrared with hotspot reticle and temperature bar) and **Stipple** (organic deterministic ink dot-density shading).
+- **4 new palettes (12 total)** — CGA Retro, Commodore 64, Ironbow IR, and Solar Gold — plus 2 new presets (*Ink Stipple*, *Thermal IR* — 14 total).
+- **Live Camera Zoom**: quick pills (`1×`–`5×`/`8×`), configurable max zoom range (`3×` / `5×` / `8×`), hardware lens zoom when supported with seamless digital crop fallback, two-finger **pinch-to-zoom**, double-tap reset, and `Z` shortcut.
+- **Freeze Frame (`FRZ`)**: pause a live camera moment to tune engines, palettes, charsets, and effects before snapping.
+- **Hardware Torch / Flash toggle** (rear LED torch when supported, screen flash fallback on front cam), **Tap-to-Focus reticle**, and **Retro Film Date Stamp** (`'27 01 01`).
+- **Studio zoom controls**: explicit `−` / `100%` / `+` buttons (`0.25×`–`8×`), two-finger touch pinch-to-zoom, and bounded pan clamping.
+
+### Fixed
+- **Enlarged buttons & ergonomics**: upgraded top bar buttons (`42px`), engine chips (`38px`), dock buttons (`48px`), drawer tabs (`44px`), slider thumbs (`24px`), and primary shutter (`80px`).
+- **Honest capture scale range**: `computeCaptureDimensions()` shows true saved pixel dimensions and effective scale with clear 4096 px capping notices instead of silent clamping.
+- **Android 15/16 edge-to-edge WindowInsets fix** in `MainActivity.java` preventing status bar and gesture bar overlap on phones.
+- **Safe recording & framing**: stops active recording cleanly on camera flip; stores ratio-cropped & zoomed raw frames for exact Studio handoff; hides keyboard-only `?` button on touch devices.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added

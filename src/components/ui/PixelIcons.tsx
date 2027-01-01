@@ -159,3 +159,45 @@ export function IconPause({ size = 14, ...rest }: IconProps) {
     </svg>
   );
 }
+
+export function IconFreeze({ size = 14, ...rest }: IconProps) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <rect x="7" y="1" width="2" height="14" />
+      <rect x="1" y="7" width="14" height="2" />
+      <rect x="3" y="3" width="2" height="2" />
+      <rect x="11" y="3" width="2" height="2" />
+      <rect x="3" y="11" width="2" height="2" />
+      <rect x="11" y="11" width="2" height="2" />
+    </svg>
+  );
+}
+
+export function IconTorch({ size = 14, ...rest }: IconProps) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <rect x="8" y="1" width="4" height="2" />
+      <rect x="6" y="3" width="4" height="3" />
+      <rect x="4" y="6" width="8" height="2" />
+      <rect x="6" y="8" width="4" height="3" />
+      <rect x="4" y="11" width="4" height="4" />
+    </svg>
+  );
+}
+
+export function IconZoomIn({ size = 14, ...rest }: IconProps) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <rect x="7" y="3" width="2" height="10" />
+      <rect x="3" y="7" width="10" height="2" />
+    </svg>
+  );
+}
+
+export function IconZoomOut({ size = 14, ...rest }: IconProps) {
+  return (
+    <svg {...base(size)} {...rest}>
+      <rect x="3" y="7" width="10" height="2" />
+    </svg>
+  );
+}

@@ -5,7 +5,9 @@ export type EngineId =
   | 'halftone'
   | 'voxel'
   | 'lines'
-  | 'matrix';
+  | 'matrix'
+  | 'thermal'
+  | 'stipple';
 
 export type DitherAlgorithm = 'bayer4' | 'bayer8' | 'floyd-steinberg' | 'atkinson';
 export type HalftoneShape = 'circle' | 'square' | 'diamond';
@@ -63,6 +65,16 @@ export interface RenderSettings {
   voxel3D: boolean;
   lineOrientation: LineOrientation;
   matrixDensity: number;
+  /** Stipple organic dot density (20 to 100). */
+  stippleDensity: number;
+  /** Thermal camera HUD crosshair / heat bar overlay. */
+  thermalHud: boolean;
+  /** Live camera zoom multiplier (1.0 to maxZoom). */
+  cameraZoom: number;
+  /** Configurable max camera zoom ceiling (3, 5, or 8). */
+  maxZoom: 3 | 5 | 8;
+  /** Burn-in retro dot-matrix date stamp onto preview and captures. */
+  dateStamp: boolean;
   effects: EffectsSettings;
   captureScale: number;
   codec: OutputCodec;
